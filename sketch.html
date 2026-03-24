@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Mouse Trail - Partículas</title>
+  <style>
+    body { margin: 0; background: #0a0a14; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<script>
+
+let particulas = [];
+
+
+class Particula {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.velX = random(-1.5, 1.5);
+    this.velY = random(-1.5, 1.5);
+    this.vida = 255.0;
+  }
+
+  atualizar() {
+    this.x += this.velX;
+    this.y += this.velY;
+    this.vida -= 3.0;
+  }
+
+  exibir() {
+    noStroke();
+    fill(180, 100, 255, this.vida);
+    let tamanho = map(this.vida, 0, 255, 2, 10);
+    circle(this.x, this.y, tamanho);
+  }
+
+  deletar() {
+    return this.vida <= 0;
+  }
+}
+
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+  colorMode(RGB, 255);
+}
+
+
+function draw() {
+  background(10, 10, 20, 40); // alpha baixo cria o efeito de rastro
+
+
+  if (mouseIsPressed) {
+    for (let i = 0; i < 5; i++) {
+      particulas.push(new Particula(mouseX, mouseY));
+    }
+  } else {
+    particulas.push(new Particula(mouseX, mouseY));
+  }
+
+
+  if (particulas.length > 300) {
+    particulas.splice(0, 1);
+  }
+
+  desenharTeias();
+
+  for (let par of particulas) {
+    par.atualizar();
+    par.exibir();
+  }
+
+
+  particulas = particulas.filter(par => !par.deletar());
+}
+
+function desenharTeias() {
+  for (let i = 0; i < particulas.length; i++) {
+    let p1 = particulas[i];
+    for (let j = i + 1; j < particulas.length; j++) {
+      let p2 = particulas[j];
+      let distancia = dist(p1.x, p1.y, p2.x, p2.y);
+      if (distancia <= 80) {
+        let opacidade = map(distancia, 0, 80, 150, 0);
+        stroke(180, 100, 255, opacidade);
+        strokeWeight(0.5);
+        line(p1.x, p1.y, p2.x, p2.y);
+      }
+    }
+  }
+}
+
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+</script>
+</body>
+</html>
